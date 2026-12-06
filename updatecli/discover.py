@@ -15,11 +15,11 @@ OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "femiwiki")
 
 def version_input(action: str, lead: str = "") -> str:
     """The action's step down to its version: input, and lead, which the pin
-    keeps in front of the version."""
+    keeps in front of the version. A version that is an expression is not a pin."""
     return (
         rf"(uses: {re.escape(action)}@[^\n]*\n[ \t]+with:\n"
         r"(?:[ \t]+[a-z-]+:[^\n]*\n)*?[ \t]+version:[ \t]*"
-        rf"{re.escape(lead)})[^\s#]+"
+        rf"{re.escape(lead)})\d[^\s#]*"
     )
 
 
@@ -40,9 +40,11 @@ TOOLS = {
         "repository": "golangci/golangci-lint",
         "prefix": "v",
     },
+    # shared-lint.yml keeps it in an env var, for its cache key; other workflows
+    # pin it in the action's version input.
     "rumdl": {
         "uses": r"uses: rvben/rumdl@",
-        "pattern": version_input("rvben/rumdl"),
+        "pattern": r"(RUMDL_VERSION: |" + version_input("rvben/rumdl")[1:],
         "repository": "rvben/rumdl",
         "prefix": "v",
     },
