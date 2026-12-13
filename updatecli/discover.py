@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Print the values bump.yaml renders from: the tools, every workflow in the
-organization that pins one, and every workflow that pins a reusable workflow of
-this repository.
+"""Print the values bump.yaml renders from: the tools, every workflow or wikven
+config in the organization that pins one, and every workflow that pins a
+reusable workflow of this repository.
 GitHub is reached through `gh`, which takes its token from GH_TOKEN."""
 
 import json
@@ -74,6 +74,13 @@ TOOLS = {
         "repository": "php-parallel-lint/PHP-Parallel-Lint",
         "prefix": "v",
     },
+    # A skin a wikven config (.wikven.yaml) builds from a git tag.
+    "Citizen": {
+        "uses": r"mediawiki-skins-Citizen",
+        "pattern": r"(/mediawiki-skins-Citizen(?:\.git)?\n[ \t]+reference:[ \t]*v)\d[^\s#]*",
+        "repository": "StarCitizenTools/mediawiki-skins-Citizen",
+        "prefix": "v",
+    },
 }
 
 
@@ -105,31 +112,38 @@ for repo in json.loads(repos):
     if not repo["defaultBranchRef"]:
         continue  # empty repository
     name, branch = repo["name"], repo["defaultBranchRef"]["name"]
-    try:
-        files = json.loads(
-            gh("api", f"repos/{OWNER}/{name}/contents/.github/workflows?ref={branch}")
+    tree = json.loads(gh("api", f"repos/{OWNER}/{name}/git/trees/{branch}?recursive=1"))
+    if tree["truncated"]:
+        print(
+            f"::warning::{name} has more files than one tree listing holds; some pins may be missed",
+            file=sys.stderr,
         )
-    except subprocess.CalledProcessError:
-        continue  # no workflows
+    files = [
+        f["path"]
+        for f in tree["tree"]
+        if f["type"] == "blob"
+        and (
+            re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", f["path"])
+            or re.fullmatch(r"(?:.+/)?\.wikven\.ya?ml", f["path"])
+        )
+    ]
     paths = {tool: [] for tool in TOOLS}
     pinned = {}
-    for f in files:
-        if not f["name"].endswith((".yml", ".yaml")):
-            continue
+    for path in files:
         raw = gh(
             "api",
-            f"repos/{OWNER}/{name}/contents/{f['path']}?ref={branch}",
+            f"repos/{OWNER}/{name}/contents/{path}?ref={branch}",
             "-H",
             "Accept: application/vnd.github.raw",
         )
         if shas := {m[1] for m in re.findall(SHARED, raw)}:
-            pinned[f["path"]] = shas
+            pinned[path] = shas
         for tool, spec in TOOLS.items():
             if re.search(spec["pattern"], raw):
-                paths[tool].append(f["path"])
+                paths[tool].append(path)
             elif re.search(spec["uses"], raw):
                 print(
-                    f"::warning::{name}/{f['path']} installs {tool} with no pinned version to bump",
+                    f"::warning::{name}/{path} installs {tool} with no pinned version to bump",
                     file=sys.stderr,
                 )
     targets += [
