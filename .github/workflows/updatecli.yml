@@ -1,8 +1,8 @@
 ---
 name: Updatecli
 
-# Bumps what workflows across the organization pin that Dependabot cannot: tool
-# versions in action inputs, and commits of this repository's workflows.
+# Bumps pins across the organization that Dependabot cannot read: tool versions,
+# skin tags in .wikven.yaml, and commits of this repository's workflows.
 
 on:
   # A fix to a reusable workflow reaches the repositories that call it as soon
