@@ -19,14 +19,12 @@ def version_input(action: str, lead: str = "") -> str:
     return (
         rf"(uses: {re.escape(action)}@[^\n]*\n[ \t]+with:\n"
         r"(?:[ \t]+[a-z-]+:[^\n]*\n)*?[ \t]+version:[ \t]*"
-        rf"{re.escape(lead)})\d[^\s#]*"
+        rf"{re.escape(lead)})(\d[^\s#]*)"
     )
 
 
-# uses: what shows a workflow installs the tool. pattern: the pinned version,
-# right after group 1; updatecli matches it with Go's regexp, which reads it the
-# same as Python's. repository: where the releases are, tagged
-# "<prefix><version>".
+# uses: shows a workflow installs the tool. pattern: the pin, its version in
+# group 2, read alike by Go. repository: releases, tagged "<prefix><version>".
 TOOLS = {
     "biome": {
         "uses": r"uses: biomejs/setup-biome@",
@@ -50,34 +48,34 @@ TOOLS = {
     },
     "yamllint": {
         "uses": r"\byamllint==",
-        "pattern": r"(--spec yamllint==)[^\s]+",
+        "pattern": r"(--spec yamllint==)([^\s]+)",
         "repository": "adrienverge/yamllint",
         "prefix": "v",
     },
     # Installed with Composer from a composer.json the workflow writes.
     "php_codesniffer": {
         "uses": r'"squizlabs/php_codesniffer":',
-        "pattern": r'("squizlabs/php_codesniffer": ")[^"]+',
+        "pattern": r'("squizlabs/php_codesniffer": ")([^"]+)',
         "repository": "PHPCSStandards/PHP_CodeSniffer",
         "prefix": "",
     },
     "slevomat-coding-standard": {
         "uses": r'"slevomat/coding-standard":',
-        "pattern": r'("slevomat/coding-standard": ")[^"]+',
+        "pattern": r'("slevomat/coding-standard": ")([^"]+)',
         "repository": "slevomat/coding-standard",
         "prefix": "",
     },
     # Installed by shivammathur/setup-php's tools: input.
     "parallel-lint": {
         "uses": r"tools:[^\n]*\bparallel-lint\b",
-        "pattern": r"(tools:[^\n]*\bparallel-lint:)[^\s,]+",
+        "pattern": r"(tools:[^\n]*\bparallel-lint:)([^\s,]+)",
         "repository": "php-parallel-lint/PHP-Parallel-Lint",
         "prefix": "v",
     },
     # A skin a wikven config (.wikven.yaml) builds from a git tag.
     "Citizen": {
         "uses": r"mediawiki-skins-Citizen",
-        "pattern": r"(/mediawiki-skins-Citizen(?:\.git)?\n[ \t]+reference:[ \t]*v)\d[^\s#]*",
+        "pattern": r"(/mediawiki-skins-Citizen(?:\.git)?\n[ \t]+reference:[ \t]*v)(\d[^\s#]*)",
         "repository": "StarCitizenTools/mediawiki-skins-Citizen",
         "prefix": "v",
     },

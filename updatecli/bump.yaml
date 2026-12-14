@@ -20,13 +20,25 @@ scms:
       user: femiwiki-pat-owner[bot]
       email: 204444552+femiwiki-pat-owner[bot]@users.noreply.github.com
       token: '{{ requiredEnv "UPDATECLI_GITHUB_TOKEN" }}'
+  # Reads the branch itself; an open pull request has already bumped the
+  # working branch that default checks out. Pushes nothing.
+  base:
+    kind: github
+    spec:
+      owner: '{{ $.owner }}'
+      repository: '{{ .repo }}'
+      branch: '{{ .branch }}'
+      workingbranch: false
+      force: false
+      directory: '/tmp/updatecli/github-base/{{ $.owner }}/{{ .repo }}'
+      token: '{{ requiredEnv "UPDATECLI_GITHUB_TOKEN" }}'
 
 actions:
   default:
     kind: github/pullrequest
     scmid: default
     spec:
-      title: 'ci: bump {{ .tool }} to {{ source "release" }}'
+      title: 'ci: bump {{ .tool }} from {{ source "current" }} to {{ source "release" }}'
       # updatecli adds the notes of the release it bumps to; this points at
       # the ones it skips.
       description: 'Earlier releases: https://github.com/{{ $tool.repository }}/releases'
@@ -47,6 +59,19 @@ sources:
         regex: '^{{ regexQuoteMeta $tool.prefix }}(\d+\.\d+\.\d+)$'
     transformers:
       - trimprefix: '{{ $tool.prefix }}'
+  # From the first workflow; workflows that pin another version still get the
+  # bump, but the title names only this one.
+  current:
+    name: 'Pinned {{ .tool }} version'
+    kind: file
+    scmid: base
+    spec:
+      file: '{{ index .paths 0 }}'
+      matchpattern: '{{ $tool.pattern }}'
+    transformers:
+      - findsubmatch:
+          pattern: '{{ $tool.pattern }}'
+          captureindex: 2
 
 targets:
 {{- range $i, $path := .paths }}
