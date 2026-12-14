@@ -23,10 +23,8 @@ def version_input(action: str, lead: str = "") -> str:
     )
 
 
-# uses: what shows a workflow installs the tool. pattern: the pinned version
-# as group 2, right after group 1; updatecli matches it with Go's regexp, which
-# reads it the same as Python's. repository: where the releases are, tagged
-# "<prefix><version>".
+# uses: shows a workflow installs the tool. pattern: the pin, its version in
+# group 2, read alike by Go. repository: releases, tagged "<prefix><version>".
 TOOLS = {
     "biome": {
         "uses": r"uses: biomejs/setup-biome@",

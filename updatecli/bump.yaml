@@ -20,9 +20,8 @@ scms:
       user: femiwiki-pat-owner[bot]
       email: 204444552+femiwiki-pat-owner[bot]@users.noreply.github.com
       token: '{{ requiredEnv "UPDATECLI_GITHUB_TOKEN" }}'
-  # The branch itself, for reading the version it pins now: default reads the
-  # working branch, which an open pull request has already bumped. Nothing is
-  # pushed through it, and its own directory keeps the two clones apart.
+  # Reads the branch itself; an open pull request has already bumped the
+  # working branch that default checks out. Pushes nothing.
   base:
     kind: github
     spec:
