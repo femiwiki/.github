@@ -1,0 +1,16 @@
+build(deps): Bump mastodon-py from 2.3.3 to 2.4.0
+
+Bumps [mastodon-py](https://github.com/halcy/Mastodon.py) from 2.3.3 to 2.4.0.
+- [Release notes](https://github.com/halcy/Mastodon.py/releases)
+- [Changelog](https://github.com/halcy/Mastodon.py/blob/master/CHANGELOG.rst)
+- [Commits](https://github.com/halcy/Mastodon.py/compare/v2.3.3...v2.4.0)
+
+---
+updated-dependencies:
+- dependency-name: mastodon-py
+  dependency-version: 2.4.0
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>

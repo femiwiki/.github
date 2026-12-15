@@ -1,0 +1,77 @@
+build(deps): bump the github-actions group across 1 directory with 6 updates
+
+Bumps the github-actions group with 6 updates in the / directory:
+
+| Package | From | To |
+| --- | --- | --- |
+| [astral-sh/setup-uv](https://github.com/astral-sh/setup-uv) | `10.3.3` | `10.4.0` |
+| [reviewdog/action-actionlint](https://github.com/reviewdog/action-actionlint) | `1.84.0` | `1.84.1` |
+| [biomejs/setup-biome](https://github.com/biomejs/setup-biome) | `2.7.1` | `2.8.0` |
+| [rvben/rumdl](https://github.com/rvben/rumdl) | `0.3.3` | `0.3.6` |
+| [actions/create-github-app-token](https://github.com/actions/create-github-app-token) | `3.3.0` | `3.4.0` |
+| [amannn/action-semantic-pull-request](https://github.com/amannn/action-semantic-pull-request) | `6.1.2` | `6.1.4` |
+
+
+
+Updates `astral-sh/setup-uv` from 10.3.3 to 10.4.0
+- [Release notes](https://github.com/astral-sh/setup-uv/releases)
+- [Commits](https://github.com/astral-sh/setup-uv/compare/68559e99cc807c1eb7e9238fd43a15bba460eec2...1db35dd8eee11c5894872e0b383ae6c406cf738d)
+
+Updates `reviewdog/action-actionlint` from 1.84.0 to 1.84.1
+- [Release notes](https://github.com/reviewdog/action-actionlint/releases)
+- [Commits](https://github.com/reviewdog/action-actionlint/compare/78b296370c5c75abca79860e9baa9846e3286a29...ae857e78c1b42b3d0a49637181b09d3d56d402b4)
+
+Updates `biomejs/setup-biome` from 2.7.1 to 2.8.0
+- [Release notes](https://github.com/biomejs/setup-biome/releases)
+- [Commits](https://github.com/biomejs/setup-biome/compare/4c91541eaada48f67d7dbd7833600ce162b68f51...77af1e9ce0cc32955e83b0c3e30c28ae3b81cab7)
+
+Updates `rvben/rumdl` from 0.3.3 to 0.3.6
+- [Release notes](https://github.com/rvben/rumdl/releases)
+- [Changelog](https://github.com/rvben/rumdl/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/rvben/rumdl/compare/dac508e6b2f52c1d869811d138ffc1ff2b9f6e71...8c360f36fec04dc001084f05b52d739b6ff66764)
+
+Updates `actions/create-github-app-token` from 3.3.0 to 3.4.0
+- [Release notes](https://github.com/actions/create-github-app-token/releases)
+- [Changelog](https://github.com/actions/create-github-app-token/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/actions/create-github-app-token/compare/64ab729a6294000f5aa4a4bc0b73d1f32bc45510...f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc)
+
+Updates `amannn/action-semantic-pull-request` from 6.1.2 to 6.1.4
+- [Release notes](https://github.com/amannn/action-semantic-pull-request/releases)
+- [Changelog](https://github.com/amannn/action-semantic-pull-request/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/amannn/action-semantic-pull-request/compare/2252a14e810aa9b85c2d560bd7070c802206ecf6...66e72920af32222769c386d81f89656ebcb6d6d5)
+
+---
+updated-dependencies:
+- dependency-name: actions/create-github-app-token
+  dependency-version: 3.4.0
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+  dependency-group: github-actions
+- dependency-name: amannn/action-semantic-pull-request
+  dependency-version: 6.1.4
+  dependency-type: direct:production
+  update-type: version-update:semver-patch
+  dependency-group: github-actions
+- dependency-name: astral-sh/setup-uv
+  dependency-version: 10.4.0
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+  dependency-group: github-actions
+- dependency-name: biomejs/setup-biome
+  dependency-version: 2.8.0
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+  dependency-group: github-actions
+- dependency-name: reviewdog/action-actionlint
+  dependency-version: 1.84.1
+  dependency-type: direct:production
+  update-type: version-update:semver-patch
+  dependency-group: github-actions
+- dependency-name: rvben/rumdl
+  dependency-version: 0.3.6
+  dependency-type: direct:production
+  update-type: version-update:semver-patch
+  dependency-group: github-actions
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>

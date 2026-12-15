@@ -1,0 +1,14 @@
+chore: Update mediawiki/mediawiki-codesniffer requirement
+
+Updates the requirements on [mediawiki/mediawiki-codesniffer](https://github.com/wikimedia/mediawiki-tools-codesniffer) to permit the latest version.
+- [Changelog](https://github.com/wikimedia/mediawiki-tools-codesniffer/blob/master/HISTORY.md)
+- [Commits](https://github.com/wikimedia/mediawiki-tools-codesniffer/compare/v51.0.1...v52.0.2)
+
+---
+updated-dependencies:
+- dependency-name: mediawiki/mediawiki-codesniffer
+  dependency-version: 52.0.2
+  dependency-type: direct:development
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>

@@ -1,0 +1,9 @@
+direct-minor.txt: merge mastodon-py=minor
+direct-patch.txt: merge mediawiki/mediawiki-codesniffer=patch
+docker-composer.txt: merge composer=minor
+grouped-actions.txt: merge actions/create-github-app-token=minor amannn/action-semantic-pull-request=patch astral-sh/setup-uv=minor biomejs/setup-biome=minor reviewdog/action-actionlint=patch rvben/rumdl=patch
+indirect-major.txt: keep oauthlib=major
+indirect-minor.txt: merge cross-spawn=minor
+indirect-patch.txt: merge oauthlib=patch
+no-metadata.txt: keep 
+requirement-major.txt: keep mediawiki/mediawiki-codesniffer=unknown
