@@ -1,0 +1,15 @@
+build(deps-dev): Bump mediawiki/mediawiki-codesniffer in /example
+
+Bumps [mediawiki/mediawiki-codesniffer](https://github.com/wikimedia/mediawiki-tools-codesniffer) from 52.0.1 to 52.0.2.
+- [Changelog](https://github.com/wikimedia/mediawiki-tools-codesniffer/blob/master/HISTORY.md)
+- [Commits](https://github.com/wikimedia/mediawiki-tools-codesniffer/compare/v52.0.1...v52.0.2)
+
+---
+updated-dependencies:
+- dependency-name: mediawiki/mediawiki-codesniffer
+  dependency-version: 52.0.2
+  dependency-type: direct:development
+  update-type: version-update:semver-patch
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>

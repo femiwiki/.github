@@ -1,0 +1,15 @@
+Bump oauthlib from 4.2.0 to 5.0.0
+
+Bumps [oauthlib](https://github.com/oauthlib/oauthlib) from 4.2.0 to 5.0.0.
+- [Release notes](https://github.com/oauthlib/oauthlib/releases)
+- [Changelog](https://github.com/oauthlib/oauthlib/blob/v5.0.0/CHANGELOG.rst)
+- [Commits](https://github.com/oauthlib/oauthlib/compare/v4.2.0...v5.0.0)
+
+---
+updated-dependencies:
+- dependency-name: oauthlib
+  dependency-version: 5.0.0
+  dependency-type: indirect
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>

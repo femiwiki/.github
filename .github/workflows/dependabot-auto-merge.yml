@@ -1,0 +1,167 @@
+name: Dependabot auto-merge
+
+# Merges a Dependabot pull request of only patch and minor updates once the
+# caller's Required has passed; majors and anything unclear stay for a person.
+
+# Call it from a workflow_run of Required: Dependabot's own runs get no Actions
+# secrets, and a merge by GITHUB_TOKEN would start no workflows on main.
+
+on:
+  workflow_call:
+    inputs:
+      client-id:
+        description: Client ID of the GitHub App that merges, vars.PAT_APPLICATION_CLIENT_ID
+        type: string
+        required: true
+    secrets:
+      private-key:
+        description: Private key of that app, secrets.PAT_APPLICATION_PRIVATE_KEY
+        required: true
+
+permissions: {}
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Write the script
+        run: |
+          cat > "$RUNNER_TEMP/dependabot-auto-merge.mts" <<'SCRIPT'
+          import { readdirSync, readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import { fileURLToPath } from 'node:url';
+
+          type Kind = 'patch' | 'minor' | 'major' | 'unknown';
+
+          // Commits on a Dependabot branch that still leave it Dependabot's: the
+          // app docker-mediawiki pushes its README version entry with
+          const AUTHORS = [ 'dependabot[bot]', 'femiwiki-pat-owner[bot]' ];
+
+          const escape = ( text: string ): string => text.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+
+          function compare( from: string, to: string ): Kind {
+          	const parts = ( version: string ): string[] => version.replace( /^v/, '' ).split( '.' );
+          	const [ a, b ] = [ parts( from ), parts( to ) ];
+          	if ( ![ ...a.slice( 0, 3 ), ...b.slice( 0, 3 ) ].every( ( part ) => /^\d+/.test( part ) ) ) {
+          		return 'unknown';
+          	}
+          	const number = ( part: string | undefined ): number => Number.parseInt( part ?? '0', 10 );
+          	if ( number( a[ 0 ] ) !== number( b[ 0 ] ) ) {
+          		return 'major';
+          	}
+          	return number( a[ 1 ] ) !== number( b[ 1 ] ) ? 'minor' : 'patch';
+          }
+
+          // The size of every update in a Dependabot commit message. Dependabot names
+          // it only for direct dependencies; the others are read from "from A to B".
+          export function kinds( message: string ): Record<string, Kind> {
+          	const metadata = message.match( /^updated-dependencies:\n([\s\S]*?)^\.\.\.$/m )?.[ 1 ] ?? '';
+          	const result: Record<string, Kind> = {};
+          	for ( const entry of metadata.split( /^- /m ).slice( 1 ) ) {
+          		const name = entry.match( /^dependency-name: (.+)$/m )?.[ 1 ].trim();
+          		if ( name === undefined ) {
+          			continue;
+          		}
+          		const type = entry.match( /^\s*update-type: version-update:semver-(major|minor|patch)$/m )?.[ 1 ] as Kind | undefined;
+          		if ( type !== undefined ) {
+          			result[ name ] = type;
+          			continue;
+          		}
+          		const range = message.match( new RegExp( `(?:Bumps (?:\\[${ escape( name ) }\\]\\([^)]*\\)|${ escape( name ) })|Updates \`${ escape( name ) }\`) from (\\S+) to (\\S+?)\\.?$`, 'm' ) );
+          		result[ name ] = range === null ? 'unknown' : compare( range[ 1 ], range[ 2 ] );
+          	}
+          	return result;
+          }
+
+          export const simple = ( found: Record<string, Kind> ): boolean =>
+          	Object.keys( found ).length > 0 && Object.values( found ).every( ( kind ) => kind === 'patch' || kind === 'minor' );
+
+          // Prints the verdict for every commit message in a directory, for the test
+          if ( process.argv[ 1 ] === fileURLToPath( import.meta.url ) ) {
+          	const root = process.argv[ 2 ] ?? '.';
+          	for ( const name of readdirSync( root ).filter( ( file ) => file.endsWith( '.txt' ) && file !== 'expected.txt' ).sort() ) {
+          		const found = kinds( readFileSync( join( root, name ), 'utf8' ) );
+          		const list = Object.entries( found ).map( ( [ dependency, kind ] ) => `${ dependency }=${ kind }` ).join( ' ' );
+          		console.log( `${ name }: ${ simple( found ) ? 'merge' : 'keep' } ${ list }` );
+          	}
+          }
+
+          // Returns the pull request to merge, or nothing
+          export default async function ( { github, context, core } ): Promise<{ number: number; id: string; sha: string } | undefined> {
+          	const run = context.payload.workflow_run;
+          	const { owner, repo } = context.repo;
+          	if ( run?.event !== 'pull_request' || run.conclusion !== 'success' ) {
+          		core.info( 'Not a passed pull request run.' );
+          		return undefined;
+          	}
+          	const { data: pulls } = await github.rest.repos.listPullRequestsAssociatedWithCommit( { owner, repo, commit_sha: run.head_sha } );
+          	const pull = pulls.find( ( candidate ) => candidate.head.sha === run.head_sha && candidate.head.repo?.full_name === `${ owner }/${ repo }` );
+          	if ( pull === undefined || pull.state !== 'open' || pull.draft || pull.user?.login !== 'dependabot[bot]' ) {
+          		core.info( 'No open Dependabot pull request at this commit.' );
+          		return undefined;
+          	}
+          	const commits = await github.paginate( github.rest.pulls.listCommits, { owner, repo, pull_number: pull.number, per_page: 100 } );
+          	const others = commits.filter( ( commit ) => !AUTHORS.includes( commit.author?.login ?? '' ) );
+          	if ( others.length > 0 || commits[ 0 ]?.author?.login !== 'dependabot[bot]' ) {
+          		core.info( `#${ pull.number } has commits by others; left for a person.` );
+          		return undefined;
+          	}
+          	const found = kinds( commits[ 0 ].commit.message );
+          	core.info( `#${ pull.number }: ${ JSON.stringify( found ) }` );
+          	if ( !simple( found ) ) {
+          		core.info( 'Not only patch and minor updates; left for a person.' );
+          		return undefined;
+          	}
+          	return { number: pull.number, id: pull.node_id, sha: run.head_sha };
+          }
+          SCRIPT
+
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        id: pick
+        with:
+          script: |
+            const { default: pick } = await import(`${process.env.RUNNER_TEMP}/dependabot-auto-merge.mts`)
+            const pull = await pick({ github, context, core })
+            core.setOutput('pull', pull === undefined ? '' : JSON.stringify(pull))
+
+      # A merge by this token starts the workflows main runs on push; it reaches
+      # only this repository.
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        if: steps.pick.outputs.pull != ''
+        id: token
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.private-key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
+      # Merges now if every required check has passed; otherwise lets GitHub merge
+      # once the rest pass.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        if: steps.pick.outputs.pull != ''
+        env:
+          PULL: ${{ steps.pick.outputs.pull }}
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const pull = JSON.parse(process.env.PULL)
+            try {
+              await github.rest.pulls.merge({ ...context.repo, pull_number: pull.number, sha: pull.sha, merge_method: 'squash' })
+              core.info(`Merged #${pull.number}.`)
+            } catch (error) {
+              if (error.status !== 405) {
+                throw error
+              }
+              await github.graphql(
+                'mutation($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) { clientMutationId } }',
+                { id: pull.id },
+              )
+              core.info(`Auto-merge enabled on #${pull.number}: ${error.message}`)
+            }
